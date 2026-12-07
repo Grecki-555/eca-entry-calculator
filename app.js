@@ -174,7 +174,16 @@ function landPath(topo) {
   const polys = g.type === 'FeatureCollection' ? g.features.map(f => f.geometry) : [g.geometry || g];
   polys.forEach(geom => {
     const list = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
-    list.forEach(poly => poly.forEach(ring => { ring.forEach((p, i) => i ? path.lineTo(X(p[0]), Y(Math.max(-85, p[1]))) : path.moveTo(X(p[0]), Y(Math.max(-85, p[1])))); path.closePath(); }));
+    // Rings that cross the 180° meridian are unwrapped so no edge runs across the whole map; world copies are drawn at ±360°
+    list.forEach(poly => poly.forEach(ring => {
+      let off = 0, prev = null;
+      ring.forEach((p, i) => {
+        if (prev !== null) { const d = p[0] + off - prev; if (d > 180) off -= 360; else if (d < -180) off += 360; }
+        const lon = p[0] + off; prev = lon;
+        const x = X(lon), y = Y(Math.max(-85, p[1])); i ? path.lineTo(x, y) : path.moveTo(x, y);
+      });
+      path.closePath();
+    }));
   });
   return path;
 }
@@ -210,7 +219,7 @@ function draw() {
   need10();
   const col = { sea: css('--sea'), land: css('--land'), coast: css('--coast'), mag: css('--mag'), ink: css('--ink'), mute: css('--mute'), amber: css('--amber'), line: css('--line') };
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = col.sea; ctx.fillRect(0, 0, W, H);
-  const k = view.k, offs = [-2 * Math.PI, 0, 2 * Math.PI].filter(o => Math.abs(view.cx - o) < Math.PI + W / k);
+  const k = view.k, offs = []; for (let o = Math.floor((view.cx - W / 2 / k - Math.PI) / (2 * Math.PI)) * 2 * Math.PI; o <= view.cx + W / 2 / k + Math.PI; o += 2 * Math.PI) offs.push(o);
   const world = (o, fn) => { ctx.save(); ctx.setTransform(DPR * k, 0, 0, -DPR * k, DPR * (W / 2 - (view.cx - o) * k), DPR * (H / 2 + view.cy * k)); fn(); ctx.restore(); };
   offs.forEach(o => world(o, () => {
     ctx.globalAlpha = 0.13; ctx.fillStyle = col.mag; zonePaths.forEach(z => ctx.fill(z.fill)); ctx.globalAlpha = 1;
@@ -290,7 +299,7 @@ const up = e => { ptrs.delete(e.pointerId); pinch0 = ptrs.size === 2 ? pinchStat
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 function pinchState() { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
 function zoomAt(mx, my, f) {
-  const nk = Math.max(20, Math.min(2e6, view.k * f)); f = nk / view.k;
+  const nk = Math.max(W / (2 * Math.PI), 20, Math.min(2e6, view.k * f)); f = nk / view.k;
   const wx = view.cx + (mx - W / 2) / view.k, wy = view.cy - (my - H / 2) / view.k;
   view.k = nk; view.cx = wx - (mx - W / 2) / nk; view.cy = wy + (my - H / 2) / nk;
 }
