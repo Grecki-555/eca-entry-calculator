@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ECA Entry Calculator</title>
+<meta name="theme-color" content="#14213a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ECA Entry">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/*
+VOICE: a bridge instrument for an engineer: plain, exact, readable at arm's length on a rolling ship.
+IDEA: the paper chart and the ECDIS screen: buff land, white sea, magenta limit lines, a ship and its course vector.
+PICTURE: a live chart of ECA borders, coastline, own ship, course line and the entry point.
+COLOUR and TYPE: chart white, navy ink, ECDIS magenta for ECA limits, amber for the change-over deadline. Barlow / Barlow Condensed.
+LAYOUT: result and map first, inputs below; side by side above 900px.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f4,#0b111c);--panel:light-dark(#ffffff,#121a29);--ink:light-dark(#14213a,#e6ebf3);--mute:light-dark(#5a6477,#93a0b5);
+--line:light-dark(#d9dde3,#243049);--mag:light-dark(#b0127a,#ff62c4);--amber:light-dark(#b45309,#fbbf24);--ok:light-dark(#0f766e,#5eead4);
+--sea:light-dark(#ffffff,#0a1424);--land:light-dark(#efe3bd,#2b2a20);--coast:light-dark(#8c7a48,#6b6545);--head:#14213a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,.big,.num{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif}
+header{background:var(--head);color:#fff;padding:12px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;font-weight:600;letter-spacing:.01em;flex:1}
+.chip{font-weight:600;font-size:14px;padding:5px 12px;border-radius:99px;background:#2b3a5a;color:#fff;white-space:nowrap}
+.chip.in{background:#b0127a}
+main{max-width:1240px;margin:0 auto;padding:14px max(3vw,12px) 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.wide{grid-column:1/-1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:20px;margin:0 0 10px;font-weight:600}
+.label{color:var(--mute);font-size:14px}
+.big{font-size:clamp(40px,9vw,60px);line-height:1.02;font-weight:700;margin:2px 0 4px}
+.big.mag{color:var(--mag)}
+.sub{font-size:17px}
+.times{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:10px 0 0;font-size:16px}
+.times b{font-family:"Barlow Condensed";font-size:20px;font-weight:600;white-space:nowrap}
+.co{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.co .when{font-family:"Barlow Condensed";font-size:28px;font-weight:700;color:var(--amber);line-height:1.1}
+.late{color:#dc2626!important}
+.row2{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+#mapwrap{position:relative;min-height:min(62vh,560px);height:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--sea);touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.mapbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mapbtns button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;font-weight:600;cursor:pointer}
+.legend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.5}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px dashed var(--mag);vertical-align:middle;margin-right:6px}
+.legend i.c{border-top:2px dashed var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--mag);outline-offset:1px}
+input.bad{border-color:#dc2626}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--mag);color:#fff;font:600 16px Barlow,system-ui,sans-serif;cursor:pointer}
+.btn.off{background:var(--head)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.hint{font-size:14px;color:var(--mute)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);min-height:44px}
+.chk input{width:22px;height:22px;min-height:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+td input{min-height:40px;padding:6px 8px}
+.src{font-size:12px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.src.doc{border-color:var(--ok);color:var(--ok)}
+details{font-size:15px}details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details li{margin:4px 0}
+a{color:var(--mag)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header><h1>ECA entry &amp; fuel change-over</h1><span id="chip" class="chip">Loading…</span></header>
+<main>
+  <section class="card" id="result" aria-live="polite">
+    <div class="label">Calculating…</div>
+  </section>
+  <section id="mapwrap" aria-label="Chart of ECA boundaries and own ship">
+    <canvas id="map"></canvas>
+    <div class="mapbtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit ship and ECA" title="Fit">⌖</button></div>
+    <div class="legend"><div><i></i>ECA boundary</div><div><i class="c"></i>Course line</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Position, course and speed</h2>
+    <div class="bar"><button class="btn" id="gps">Use phone GPS</button><span class="hint" id="gpsmsg">GPS off. Values below are typed.</span></div>
+    <div class="grid">
+      <label class="f">Latitude<input id="lat" inputmode="text" autocomplete="off" placeholder="48 00.0 N"></label>
+      <label class="f">Longitude<input id="lon" inputmode="text" autocomplete="off" placeholder="008 00.0 W"></label>
+      <label class="f">Course over ground, °<input id="crs" inputmode="decimal" placeholder="050"></label>
+      <label class="f">Speed over ground, kn<input id="spd" inputmode="decimal" placeholder="14.0"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="usegps" checked> Take course and speed from GPS when moving</label>
+    <p class="hint" id="sample">Sample position in the Bay of Biscay, heading for the English Channel. Tap “Use phone GPS” or type your own position.</p>
+    <p class="hint">Formats: 48 00.0 N · 48°00.0′N · 48.0 · −8.5. The course line is a rhumb line (constant course), as steered.</p>
+  </section>
+
+  <section class="card">
+    <h2>Fuel change-over (HSFO → LSFO)</h2>
+    <div class="grid">
+      <label class="f">HSFO sulphur, % m/m<input id="shs" inputmode="decimal"></label>
+      <label class="f">LSFO sulphur, % m/m<input id="sls" inputmode="decimal"></label>
+      <label class="f">Required at engine inlet, % m/m<input id="sreq" inputmode="decimal" list="limits"></label>
+      <label class="f">Safety margin, h<input id="margin" inputmode="decimal"></label>
+    </div>
+    <datalist id="limits"><option value="0.10">ECA limit</option><option value="0.50">Global limit</option></datalist>
+    <table class="stack" style="margin-top:12px">
+      <thead><tr><th>Use</th><th>System</th><th class="n">Consumption, t/h</th><th class="n">Service system, t</th><th class="n">Change-over</th></tr></thead>
+      <tbody id="sys"></tbody>
+    </table>
+    <p class="hint">Service system quantity = internal volume of pipes and units (litres) × density (kg/l) ÷ 1000. 1 m of pipe: 10 cm bore 8 l, 15 cm 18 l, 20 cm 31 l, 30 cm 71 l. Time runs from the moment the HSFO inlet valve is fully shut; any pre-cooling stage before that is not included. Starting values are the examples from your spreadsheet: enter your vessel's own figures.</p>
+  </section>
+
+  <section class="card wide">
+    <h2>All emission control areas</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>ECA</th><th>Boundary data</th><th>0.10% S applies</th><th class="n">Shortest distance</th><th class="n">Direct, at speed</th></tr></thead>
+      <tbody id="zones"></tbody>
+    </table></div>
+    <details style="margin-top:10px"><summary>Sources and limits of this calculator</summary>
+      <ul>
+        <li><b>Your document</b> (Appendix 1, ECA charts and coordinates Rev. 1): North American Pacific (47 points), Atlantic &amp; Gulf of Mexico (206), Hawaii (45), US Caribbean (55). Spot-checked against IMO resolution MEPC.190(60): identical.</li>
+        <li><b>North Sea &amp; Baltic</b>: MARPOL Annex VI reg. 1.11 / Annex I and V definitions: 62°N east of 4°W; 4°W; English Channel east of 5°W and north of 48°30′N. The Skaw line (57°44.8′N) only separates the Baltic from the North Sea, both are ECA.</li>
+        <li><b>Mediterranean</b>: whole sea, in force for SOx from 1 May 2025 (MEPC.361(79)). Boundaries at 5°36′W (Gibraltar), the Dardanelles entrance and the Suez Canal entrance; the Dardanelles and Suez lines here are approximate positions.</li>
+        <li><b>Norwegian Sea</b>: 29 points of MARPOL Annex II reg. 13.9.4 (MEPC.315(74)), referenced by MEPC.392(82). <b>Canadian Arctic</b>: 179 points of MEPC.392(82). Both in force 1 March 2026; 0.10% S from 1 March 2027.</li>
+        <li>Not yet included: North-East Atlantic ECA (MEPC.407(84)), enters into force 1 Sep 2027 with 0.10% S from 1 Sep 2028.</li>
+        <li>The official lines end at the coast. To tell inside from outside, each area is closed with an approximate line over land; this matters only very close to the coast. Hudson Bay is treated as part of the Canadian Arctic ECA (assumption, check before relying on it).</li>
+        <li>Coastline: Natural Earth via world-atlas (public domain). For planning only: check against your ECDIS and the current regulations.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<script src="topojson-client.min.js"></script>
+<script src="zones.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
