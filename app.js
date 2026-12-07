@@ -118,7 +118,7 @@ function renderZones() {
   const r = R;
   $('zones').innerHTML = M.zones.map((z, i) => {
     const pz = r && r.near.perZone[i], d = pz ? pz.d : NaN, note = soxNote(z);
-    return `<tr><td>${esc(z.name)}</td><td><span class="src ${z.src}">${z.src === 'doc' ? 'Your document' : 'IMO text'}</span></td>
+    return `<tr><td>${esc(z.name)}</td><td><span class="src ${z.src}">${z.src === 'doc' ? 'Your document' : z.src === 'kr' ? 'Korea, national' : 'IMO text'}</span></td>
     <td>${note ? esc(note.replace('0.10% S applies from ', '')) : 'In force'}</td><td class="n">${isFinite(d) ? fNm(d) : '–'}</td><td class="n">${r && r.v && isFinite(d) ? fDur(d / r.v) : '–'}</td></tr>`;
   }).join('');
 }
