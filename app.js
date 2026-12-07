@@ -89,17 +89,17 @@ function renderResult() {
   if (!r.zone) {
     if (r.entry) {
       const z = r.entry.zone, hrs = r.v ? r.entry.d / r.v : NaN, note = soxNote(z);
-      h += `<div class="label">ECA entry on present course</div><div class="big mag">${r.v ? fDur(hrs) : fNm(r.entry.d)}</div>
+      h += `<div class="label">ECA entry after:</div><div class="big mag">${r.v ? fDur(hrs) : fNm(r.entry.d)}</div>
       <div class="sub"><b>${esc(z.name)}</b> · ${fNm(r.entry.d)} ahead at ${E.fmtCoord(r.entry.pt[0], true)} ${E.fmtCoord(r.entry.pt[1], false)}</div>${note ? `<div class="label" style="color:var(--amber)">${note}</div>` : ''}`;
       if (r.v) h += `<div class="times">${tline('Entry', at(hrs))}</div>`;
       if (r.co && r.v) {
         const lead = r.co.h + r.margin, start = hrs - lead, late = start < 0;
         h += `<div class="co"><span class="label">Start change-over to LSFO by</span><div class="when ${late ? 'late' : ''}">${late ? 'Now: ' + fDur(-start) + ' late' : fUTC(at(start))}</div>
         ${late ? '' : `<div class="label">Ship time ${fLoc(at(start))} · in ${fDur(start)}</div>`}
-        <div class="label">Change-over ${r.co.h.toFixed(1)} h (${esc(r.co.name)} is slowest) + ${r.margin.toFixed(1)} h margin</div></div>`;
+        <div class="cotime">Change-over time for equipment: <b>${r.co.h.toFixed(1)} h</b></div><div class="label">${esc(r.co.name)} is slowest · plus ${r.margin.toFixed(1)} h safety margin</div></div>`;
       } else if (r.coErr) h += `<div class="co label">Change-over: ${esc(r.coErr)}</div>`;
     } else {
-      h += `<div class="label">ECA entry on present course</div><div class="big">None ahead</div><div class="sub">No ECA boundary within ${MAXNM.toLocaleString('en')} nm on ${r.c === null ? 'this course' : f3(r.c)}.</div>`;
+      h += `<div class="label">ECA entry after:</div><div class="big">None ahead</div><div class="sub">No ECA boundary within ${MAXNM.toLocaleString('en')} nm on ${r.c === null ? 'this course' : f3(r.c)}.</div>`;
     }
     h += nearTxt;
   } else {

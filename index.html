@@ -44,6 +44,10 @@ main{max-width:1240px;margin:0 auto;padding:14px max(3vw,12px) 40px;display:grid
 .times b{font-family:"Barlow Condensed";font-size:20px;font-weight:600;white-space:nowrap}
 .co{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .co .when{font-family:"Barlow Condensed";font-size:28px;font-weight:700;color:var(--amber);line-height:1.1}
+.cotime{font-size:21px;font-weight:600;margin-top:8px;line-height:1.3}.cotime b{font-family:"Barlow Condensed";font-size:30px;color:var(--amber)}
+td.num{font-size:20px;font-weight:600}
+details.zones>summary{list-style:none;justify-content:space-between;font-size:20px;font-family:"Barlow Condensed";background:var(--head);color:#fff;border-radius:10px;padding:0 16px;margin:-4px 0 0}
+details.zones>summary::-webkit-details-marker{display:none}details.zones>summary::after{content:"Show ▾";font:500 15px Barlow,sans-serif}details.zones[open]>summary::after{content:"Hide ▴"}details.zones[open]>summary{margin-bottom:12px}
 .late{color:#dc2626!important}
 .row2{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 #mapwrap{position:relative;min-height:min(62vh,560px);height:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--sea);touch-action:none}
@@ -119,8 +123,7 @@ a{color:var(--mag)}
     <p class="hint">Service system quantity = internal volume of pipes and units (litres) × density (kg/l) ÷ 1000. 1 m of pipe: 10 cm bore 8 l, 15 cm 18 l, 20 cm 31 l, 30 cm 71 l. Time runs from the moment the HSFO inlet valve is fully shut; any pre-cooling stage before that is not included. Starting values are the examples from your spreadsheet: enter your vessel's own figures.</p>
   </section>
 
-  <section class="card wide">
-    <h2>All emission control areas</h2>
+  <section class="card wide"><details class="zones"><summary>All emission control areas</summary>
     <div class="scroll"><table class="stack">
       <thead><tr><th>ECA</th><th>Boundary data</th><th>0.10% S applies</th><th class="n">Shortest distance</th><th class="n">Direct, at speed</th></tr></thead>
       <tbody id="zones"></tbody>
@@ -136,7 +139,7 @@ a{color:var(--mag)}
         <li>Coastline: Natural Earth via world-atlas (public domain). For planning only: check against your ECDIS and the current regulations.</li>
       </ul>
     </details>
-  </section>
+  </details></section>
 </main>
 <script src="topojson-client.min.js"></script>
 <script src="zones.js"></script>
